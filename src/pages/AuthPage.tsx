@@ -39,16 +39,13 @@ function Reviews() {
   )
 }
 
-const HAS_ACCOUNT = 'vault-has-account'
-const remembered = () => { try { return localStorage.getItem(HAS_ACCOUNT) === '1' } catch { return false } }
-const remember = () => { try { localStorage.setItem(HAS_ACCOUNT, '1') } catch { /* private mode */ } }
 
 export default function AuthPage() {
   const user = useUser()
   const hydrate = useStore((s) => s.hydrate)
   const localSignIn = useStore((s) => s.signIn)
   const nav = useNavigate()
-  const [mode, setMode] = useState<'signin' | 'create'>(remembered() ? 'signin' : 'create')
+  const [mode, setMode] = useState<'signin' | 'create'>('create')
   const [handle, setHandle] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -62,7 +59,6 @@ export default function AuthPage() {
   const switchTo = (m: 'signin' | 'create') => { setMode(m); setError('') }
 
   const finish = async () => {
-    remember()
     const st = await api.me()
     hydrate(st)
     nav('/app', { replace: true })
@@ -117,8 +113,8 @@ export default function AuthPage() {
             </p>
 
             <div className="q-modes" role="tablist" aria-label="Account">
-              <button type="button" role="tab" aria-selected={!create} className={!create ? 'on' : ''} onClick={() => switchTo('signin')}>Already a member</button>
               <button type="button" role="tab" aria-selected={create} className={create ? 'on' : ''} onClick={() => switchTo('create')}>New here</button>
+              <button type="button" role="tab" aria-selected={!create} className={!create ? 'on' : ''} onClick={() => switchTo('signin')}>Already a member</button>
             </div>
 
             <form onSubmit={submit} className={`q-card laser laser-slow ${create ? 'q-compact' : ''}`} noValidate>
