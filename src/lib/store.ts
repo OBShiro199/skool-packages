@@ -49,6 +49,8 @@ export interface UserData {
   /** Set once the dashboard tour has been finished or skipped. */
   tourDone?: boolean
   savedDesigns?: string[]
+  /** The welcome flow on the website: answered its questions, booked the welcome call. */
+  welcome?: { answered: boolean; booked: boolean } | null
 }
 
 /** What /api/vault/me returns. */
@@ -58,6 +60,7 @@ export interface ServerState {
   progress: Record<string, { startedAt: string; lastTab: string | null; checked: Record<string, string> }>
   activeDays: string[]
   savedDesigns: string[]
+  welcome?: { answered: boolean; booked: boolean } | null
 }
 
 interface State {
@@ -147,6 +150,7 @@ export const useStore = create<State>()(
             activeApp: st.profile.active_app ?? undefined,
             tourDone: st.profile.tour_done,
             savedDesigns: st.savedDesigns ?? [],
+            welcome: st.welcome ?? null,
           }
           // only this member's data is kept in the browser
           set({ users: { [key]: user }, session: key })

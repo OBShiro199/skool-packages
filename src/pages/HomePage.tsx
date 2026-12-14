@@ -9,6 +9,7 @@ import { Bar } from '../components/Ring'
 import { PhaseIcon } from '../components/PhaseIcon'
 import { KitLogo } from '../components/KitLogo'
 import { Tour } from '../components/Tour'
+import { WelcomeCallCard } from '../components/WelcomeCallCard'
 
 function greeting() {
   const h = new Date().getHours()
@@ -48,6 +49,8 @@ export default function HomePage() {
           <Compass size={14} /> Take the tour
         </button>
       </header>
+
+      <WelcomeCallCard />
 
       {active ? (
         <motion.section className="card continue" data-tour="start" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>

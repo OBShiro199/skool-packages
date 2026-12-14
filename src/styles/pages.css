@@ -453,3 +453,12 @@ input[type="range"]::-moz-range-thumb { background: var(--surface); border: 1.5p
 .home-link .muted { font-size: 13.5px; }
 .sync-chip { color: var(--muted); }
 .sync-chip.warn { color: #b45309; border-color: #f3d9a4; background: #fffaf0; }
+
+/* Dashboard: "Book your welcome call" until the member has booked it */
+.welcome-call { margin-bottom: 20px; display: flex; gap: 16px; align-items: flex-start; padding: 20px 22px; border-color: var(--signal-soft); background: linear-gradient(180deg, var(--signal-soft), transparent 70%); }
+.welcome-call-icon { flex: none; width: 40px; height: 40px; border-radius: 8px; display: grid; place-items: center; color: var(--signal); background: #fff; border: 1px solid var(--line); }
+.welcome-call-body { display: grid; gap: 6px; min-width: 0; }
+.welcome-call-body h2 { margin: 0; font-size: 20px; letter-spacing: -0.02em; }
+.welcome-call-body p { margin: 0; font-size: 14.5px; }
+.welcome-call-meta { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+@media (max-width: 560px) { .welcome-call { flex-direction: column; } }
