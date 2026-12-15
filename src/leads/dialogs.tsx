@@ -133,53 +133,87 @@ export function ExportAllDialog({ dataset, filters, total, onClose }: { dataset:
   const [target, setTarget] = useState<number | null>(null)
   const [error, setError] = useState('')
   const [finished, setFinished] = useState(false)
+  // Accounts with no monthly limit choose how many leads to export before it starts.
+  const [choose, setChoose] = useState<{ max: number } | null>(null)
+  const [amount, setAmount] = useState('')
   const stop = useRef(false)
   const rows = useRef<LeadRow[]>([])
+  const alive = useRef(true)
+
+  const run = async (goal: number) => {
+    setChoose(null)
+    setTarget(goal)
+    let offset = 0
+    while (alive.current && !stop.current && rows.current.length < goal) {
+      try {
+        const r = await api.exportBatch({ dataset, filters, offset })
+        rows.current.push(...r.rows.slice(0, goal - rows.current.length))
+        setDone(rows.current.length)
+        offset += r.fetched
+        if (r.fetched === 0 || r.remaining === 0) break
+      } catch (e) {
+        if (!alive.current) return
+        if (rows.current.length) break
+        return setError(e instanceof ApiError ? e.message : 'Export is unavailable right now. Try again in a moment.')
+      }
+      await new Promise((res) => setTimeout(res, 250))
+    }
+    if (!alive.current) return
+    setFinished(true)
+    if (rows.current.length) {
+      downloadCsv(toCsv(rows.current, dataset), dataset)
+      toast(`${stop.current ? 'Stopped early: ' : ''}${rows.current.length.toLocaleString('en-GB')} leads exported`)
+    }
+    onClose()
+  }
 
   useEffect(() => {
-    let alive = true
-    const finish = (stopped: boolean) => {
-      if (!alive) return
-      setFinished(true)
-      if (rows.current.length) {
-        downloadCsv(toCsv(rows.current, dataset), dataset)
-        toast(`${stopped ? 'Stopped early: ' : ''}${rows.current.length.toLocaleString('en-GB')} leads exported`)
-      }
-      onClose()
-    }
+    alive.current = true
     ;(async () => {
-      let allowance: number
+      let allowance: { limit: number; remaining: number }
       try {
-        allowance = (await api.allowance()).remaining
+        allowance = await api.allowance()
       } catch (e) {
         return setError(e instanceof ApiError ? e.message : 'Export is unavailable right now. Try again in a moment.')
       }
-      const goal = Math.min(total, allowance)
-      setTarget(goal)
-      if (goal === 0) return setError('You have used all your exports for this month. They reset on the 1st.')
-      let offset = 0
-      while (alive && !stop.current && rows.current.length < goal) {
-        try {
-          const r = await api.exportBatch({ dataset, filters, offset })
-          rows.current.push(...r.rows.slice(0, goal - rows.current.length))
-          setDone(rows.current.length)
-          offset += r.fetched
-          if (r.fetched === 0 || r.remaining === 0) break
-        } catch (e) {
-          if (!alive) return
-          if (rows.current.length) break
-          return setError(e instanceof ApiError ? e.message : 'Export is unavailable right now. Try again in a moment.')
-        }
-        await new Promise((res) => setTimeout(res, 250))
+      const max = Math.min(total, allowance.remaining)
+      if (max === 0) return setError('You have used all your exports for this month. They reset on the 1st.')
+      if (allowance.limit > 5000) {
+        setAmount(String(max))
+        return setChoose({ max })
       }
-      finish(stop.current)
+      run(max)
     })()
     return () => {
-      alive = false
+      alive.current = false
     }
     // runs once for this dialog
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  if (choose) {
+    const n = Math.floor(Number(amount.replace(/[^0-9]/g, '')))
+    const valid = n >= 1 && n <= choose.max
+    return (
+      <Dialog title="Export leads" onClose={onClose}>
+        <form className="ld-dialog-body" onSubmit={(e) => { e.preventDefault(); if (valid) run(n) }}>
+          <label className="ld-field">
+            How many leads do you want to export?
+            <input className="ld-input num" inputMode="numeric" autoFocus value={amount}
+              onChange={(e) => setAmount(e.target.value)} onFocus={(e) => e.target.select()} />
+          </label>
+          <p className="ld-muted">{choose.max.toLocaleString('en-GB')} leads match this search. No monthly limit on this account.</p>
+          {!valid && amount !== '' && <p className="ld-error" role="alert">Enter a number from 1 to {choose.max.toLocaleString('en-GB')}.</p>}
+          <div className="ld-dialog-actions">
+            <button type="button" className="ld-btn" onClick={onClose}>Cancel</button>
+            <button type="submit" className="ld-btn ld-btn-primary" disabled={!valid}>
+              Export {valid ? n.toLocaleString('en-GB') : ''} leads
+            </button>
+          </div>
+        </form>
+      </Dialog>
+    )
+  }
 
   const pct = target ? Math.round((done / target) * 100) : 0
   return (
