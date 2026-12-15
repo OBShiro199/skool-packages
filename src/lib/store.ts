@@ -51,6 +51,8 @@ export interface UserData {
   savedDesigns?: string[]
   /** The welcome flow on the website: answered its questions, booked the welcome call. */
   welcome?: { answered: boolean; booked: boolean } | null
+  /** Signed in with an admin email: shows the Admin page. */
+  admin?: boolean
 }
 
 /** What /api/vault/me returns. */
@@ -61,6 +63,8 @@ export interface ServerState {
   activeDays: string[]
   savedDesigns: string[]
   welcome?: { answered: boolean; booked: boolean } | null
+  /** Signed in with an admin email: shows the Admin page. */
+  admin?: boolean
 }
 
 interface State {
@@ -151,6 +155,7 @@ export const useStore = create<State>()(
             tourDone: st.profile.tour_done,
             savedDesigns: st.savedDesigns ?? [],
             welcome: st.welcome ?? null,
+            admin: st.admin ?? false,
           }
           // only this member's data is kept in the browser
           set({ users: { [key]: user }, session: key })

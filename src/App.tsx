@@ -15,6 +15,7 @@ import LandingPreviewPage from './pages/LandingPreviewPage'
 import LeadsPage from './leads/LeadsPage'
 import DesignsPage from './designs/DesignsPage'
 import DesignDetailPage from './designs/DesignDetailPage'
+import AdminPage from './admin/AdminPage'
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const user = useUser()
@@ -45,6 +46,7 @@ export default function App() {
           <Route path="docs" element={<DocsPage />} />
           <Route path="support" element={<SupportPage />} />
           <Route path="about" element={<AboutPage />} />
+          <Route path="admin" element={<AdminPage />} />
         </Route>
         <Route path="/landing/:slug" element={<LandingPreviewPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
