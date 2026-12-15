@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ChevronDown, RefreshCw, UserMinus } from 'lucide-react'
+import { ChevronDown, Download, RefreshCw, UserMinus } from 'lucide-react'
 import { Navigate } from 'react-router-dom'
 import { useUser } from '../lib/store'
 import { toast } from '../components/Toasts'
@@ -30,7 +30,7 @@ const n = (x: number) => x.toLocaleString('en-GB')
 
 export default function AdminPage() {
   const user = useUser()
-  const [tab, setTab] = useState<'emails' | 'pdf'>('emails')
+  const [tab, setTab] = useState<'emails' | 'instagram' | 'pdf'>('emails')
   if (!user?.admin) return <Navigate to="/app" replace />
   return (
     <div className="page admin">
@@ -40,9 +40,10 @@ export default function AdminPage() {
       </header>
       <div className="admin-tabs" role="tablist">
         <button type="button" role="tab" aria-selected={tab === 'emails'} className={tab === 'emails' ? 'on' : ''} onClick={() => setTab('emails')}>Emails</button>
+        <button type="button" role="tab" aria-selected={tab === 'instagram'} className={tab === 'instagram' ? 'on' : ''} onClick={() => setTab('instagram')}>Instagram leads</button>
         <button type="button" role="tab" aria-selected={tab === 'pdf'} className={tab === 'pdf' ? 'on' : ''} onClick={() => setTab('pdf')}>PDF leads</button>
       </div>
-      {tab === 'emails' ? <EmailsTab /> : (
+      {tab === 'emails' ? <EmailsTab /> : tab === 'instagram' ? <InstagramTab /> : (
         <div className="card admin-empty"><b>PDF leads</b><p className="muted">Coming soon.</p></div>
       )}
     </div>
@@ -161,5 +162,81 @@ function EmailRow({ g, open, onToggle }: { g: Group; open: boolean; onToggle: ()
         </div>
       )}
     </div>
+  )
+}
+
+type IgLead = { email: string; created_at: string; country: string | null; utm_source: string | null; utm_campaign: string | null; requests: number; email_sent_at: string | null }
+
+function InstagramTab() {
+  const [leads, setLeads] = useState<IgLead[] | null>(null)
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [q, setQ] = useState('')
+
+  const load = () => {
+    setLoading(true)
+    setError('')
+    fetch('/api/admin/instagram-leads', { credentials: 'same-origin' })
+      .then(async (r) => {
+        const body = await r.json().catch(() => ({}))
+        if (!r.ok) throw new Error(body.message ?? 'Could not load Instagram leads.')
+        setLeads(body.leads)
+      })
+      .catch((e: Error) => setError(e.message))
+      .finally(() => setLoading(false))
+  }
+  useEffect(load, [])
+
+  const shown = useMemo(() => (leads ?? []).filter((l) => l.email.includes(q.trim().toLowerCase())), [leads, q])
+
+  const download = () => {
+    const esc = (v: string | number | null) => `"${String(v ?? '').replace(/"/g, '""')}"`
+    const rows = [['email', 'signed_up', 'country', 'utm_source', 'utm_campaign', 'requests', 'email_sent'], ...(leads ?? []).map((l) => [l.email, l.created_at, l.country, l.utm_source, l.utm_campaign, l.requests, l.email_sent_at])]
+    const blob = new Blob([rows.map((r) => r.map(esc).join(',')).join('\n')], { type: 'text/csv' })
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob)
+    a.download = `instagram-leads-${new Date().toISOString().slice(0, 10)}.csv`
+    a.click()
+    URL.revokeObjectURL(a.href)
+  }
+
+  if (error) return <p className="admin-error" role="alert">{error} <button type="button" className="btn btn-sm" onClick={load}>Retry</button></p>
+  if (!leads) return <p className="muted">Loading Instagram leads…</p>
+
+  const day = 24 * 3600_000
+  const since = (ms: number) => leads.filter((l) => Date.now() - Date.parse(l.created_at) < ms).length
+  return (
+    <>
+      <div className="admin-stats">
+        <Stat label="Instagram leads" value={n(leads.length)} />
+        <Stat label="Last 24 hours" value={n(since(day))} />
+        <Stat label="Last 7 days" value={n(since(7 * day))} />
+        <Stat label="Playbook emails sent" value={n(leads.filter((l) => l.email_sent_at).length)} />
+      </div>
+      <div className="admin-list-head">
+        <input className="admin-search" placeholder="Search emails" value={q} onChange={(e) => setQ(e.target.value)} style={{ marginBottom: 0 }} />
+        <span style={{ display: 'flex', gap: 8 }}>
+          <button type="button" className="btn btn-sm" disabled={!leads.length} onClick={download}><Download size={13} /> Download CSV</button>
+          <button type="button" className="btn btn-sm" disabled={loading} onClick={load}><RefreshCw size={13} /> {loading ? 'Refreshing…' : 'Refresh'}</button>
+        </span>
+      </div>
+      <div className="card admin-recipients" style={{ borderTop: 0, maxHeight: 'none' }}>
+        <table>
+          <thead><tr><th>Email</th><th>Signed up</th><th>Country</th><th>Source</th><th>Playbook email</th></tr></thead>
+          <tbody>
+            {shown.map((l) => (
+              <tr key={l.email}>
+                <td>{l.email}{l.requests > 1 && <span className="muted"> · asked {l.requests}×</span>}</td>
+                <td className="muted">{when(l.created_at)}</td>
+                <td className="muted">{l.country ?? '—'}</td>
+                <td className="muted">{[l.utm_source, l.utm_campaign].filter(Boolean).join(' · ') || '—'}</td>
+                <td>{l.email_sent_at ? <span className="admin-status delivered">sent</span> : <span className="admin-status bounced">not sent</span>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {shown.length === 0 && <p className="muted" style={{ padding: 8 }}>{leads.length ? 'No matches.' : 'No Instagram leads yet.'}</p>}
+      </div>
+    </>
   )
 }
