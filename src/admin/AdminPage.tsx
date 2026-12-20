@@ -165,7 +165,7 @@ function EmailRow({ g, open, onToggle }: { g: Group; open: boolean; onToggle: ()
   )
 }
 
-type IgLead = { email: string; created_at: string; country: string | null; utm_source: string | null; utm_campaign: string | null; requests: number; email_sent_at: string | null }
+type IgLead = { email: string; created_at: string; country: string | null; utm_source: string | null; utm_campaign: string | null; requests: number; email_sent_at: string | null; nurture_sent?: number; nurture_stopped_at?: string | null }
 
 function InstagramTab() {
   const [leads, setLeads] = useState<IgLead[] | null>(null)
@@ -186,6 +186,17 @@ function InstagramTab() {
       .finally(() => setLoading(false))
   }
   useEffect(load, [])
+
+  const stop = (email: string) => {
+    if (!confirm(`Stop the mini-course emails to ${email}?`)) return
+    fetch('/api/admin/instagram-leads', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) })
+      .then(async (r) => {
+        const body = await r.json().catch(() => ({}))
+        if (!r.ok) throw new Error(body.message ?? 'Could not stop the emails.')
+        setLeads((ls) => ls?.map((l) => (l.email === email ? { ...l, nurture_stopped_at: new Date().toISOString() } : l)) ?? null)
+      })
+      .catch((e: Error) => alert(e.message))
+  }
 
   const shown = useMemo(() => (leads ?? []).filter((l) => l.email.includes(q.trim().toLowerCase())), [leads, q])
 
@@ -222,7 +233,7 @@ function InstagramTab() {
       </div>
       <div className="card admin-recipients" style={{ borderTop: 0, maxHeight: 'none' }}>
         <table>
-          <thead><tr><th>Email</th><th>Signed up</th><th>Country</th><th>Source</th><th>Playbook email</th></tr></thead>
+          <thead><tr><th>Email</th><th>Signed up</th><th>Country</th><th>Source</th><th>Playbook email</th><th>Mini-course</th></tr></thead>
           <tbody>
             {shown.map((l) => (
               <tr key={l.email}>
@@ -231,6 +242,16 @@ function InstagramTab() {
                 <td className="muted">{l.country ?? '—'}</td>
                 <td className="muted">{[l.utm_source, l.utm_campaign].filter(Boolean).join(' · ') || '—'}</td>
                 <td>{l.email_sent_at ? <span className="admin-status delivered">sent</span> : <span className="admin-status bounced">not sent</span>}</td>
+                <td className="muted" style={{ whiteSpace: 'nowrap' }}>
+                  {l.nurture_stopped_at ? (
+                    <span className="admin-status bounced">stopped</span>
+                  ) : (
+                    <>
+                      Lesson {l.nurture_sent ?? 0}/15{' '}
+                      {(l.nurture_sent ?? 0) < 15 && <button type="button" className="btn btn-sm" onClick={() => stop(l.email)}>Stop</button>}
+                    </>
+                  )}
+                </td>
               </tr>
             ))}
           </tbody>
