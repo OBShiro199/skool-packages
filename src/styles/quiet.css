@@ -150,6 +150,10 @@ b, strong { font-weight: 600; }
 
 .course-stage { flex: 1; overflow-x: clip; }
 .course-main { max-width: 860px; margin: 0 auto; padding: 36px 28px 140px; display: grid; gap: 22px; }
+/* one column that can't grow past the page: a long unbroken line (code, URLs) scrolls inside its own box
+   instead of widening the whole step and pushing it off the right edge */
+.course-main { grid-template-columns: minmax(0, 1fr); }
+.course-main > *, .step-body > *, .step-content > * { min-width: 0; }
 .step-intro { display: grid; gap: 10px; }
 .step-intro h1 { font-size: clamp(26px, 3.2vw, 35px); line-height: 1.12; letter-spacing: -0.035em; font-weight: 500; }
 .step-intro > p { font-size: 15px; max-width: 64ch; }
@@ -161,7 +165,7 @@ b, strong { font-weight: 600; }
 .sd:hover { background: var(--line-2); }
 .sd.done { background: var(--ok-line); }
 .sd.active { background: var(--signal); }
-.step-content { display: grid; gap: 16px; min-width: 0; }
+.step-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
 .step-check { display: grid; gap: 10px; padding: 16px; border: 1px solid var(--line-2); border-radius: 6px; background: #fff; }
 .step-check.complete { border-color: var(--ok-line); }
 .step-check b { font-weight: 500; color: var(--ink); }

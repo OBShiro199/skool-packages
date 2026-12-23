@@ -304,7 +304,7 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; background: v
 .step-badge { justify-self: start; font-size: 12px; font-weight: 600; color: var(--signal); margin-bottom: 2px; }
 .step-meta { display: flex; align-items: center; gap: 14px; font-size: 13px; flex: none; font-variant-numeric: tabular-nums; }
 .step.open .chev { transform: rotate(180deg); }
-.step-body { display: grid; gap: 18px; padding: 4px 18px 22px 66px; }
+.step-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 4px 18px 22px 66px; }
 .step .checklist { position: static; background: var(--surface); border: 1px solid var(--line-2); padding: 14px; gap: 8px; margin-top: 6px; }
 .checklist-head { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 2px; }
 .step .check { background: var(--surface); }
