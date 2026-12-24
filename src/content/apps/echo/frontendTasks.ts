@@ -1,4 +1,4 @@
-// Echo app-specific frontend tasks (appended to the Foundations phase).
+// Echo app-specific frontend tasks (the Build the App phase, after Backend and Payments).
 import type { Task } from '../../types'
 
 export const frontendTasks: Task[] = [
@@ -166,7 +166,7 @@ Then show me the Studio screenshot of each style and the dialog at 1440 and 375.
         'Run `npx remotion studio` and click through ClipAudio and Audiogram. Change style in the props panel: Bars, Line, Minimal.',
         'Open a ready episode, go to Quotes and click Make audiogram on quote 1. The dialog opens on the right window.',
         'Drag the window to 50 seconds, pick Line, and press play in the preview.',
-        'Rendering itself needs the AWS setup in the Backend phase (task: Set up AWS and Remotion Lambda). Leave the Render button for then.',
+        'Click Render. It uses the AWS and Remotion Lambda setup from the Backend phase (task: Set up AWS and Remotion Lambda), so if you skipped that, do it first.',
       ] },
       { type: 'code', id: 'ech-fe-audiograms-check', filename: 'audiogram-check.txt', lang: 'txt', code: `[ ] remotion/ folder with ClipAudio and Audiogram, all @remotion/* packages on the same exact version
 [ ] Studio shows Bars, Line and Minimal with the sample props

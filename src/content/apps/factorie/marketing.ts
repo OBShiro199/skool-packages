@@ -497,7 +497,7 @@ select key, value from public.app_settings;`),
         'Delete /app/dev/components.',
         'Raise the OpenRouter key limit to your first month\'s budget (about $6 per expected customer plus $20).',
         'Switch Firecrawl to Hobby and Supabase to Pro.',
-        'Run the end-to-end test (Backend phase) once on production with a real card, then refund yourself.',
+        'Run the end-to-end test (Build the App phase) once on production with a real card, then refund yourself.',
         'Run Lighthouse on / and /audit at mobile size: 90+ on every score.',
       ),
       mistakes([

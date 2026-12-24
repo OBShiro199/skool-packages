@@ -1,4 +1,4 @@
-// Ethereel app-specific frontend tasks (appended to the Foundations phase).
+// Ethereel app-specific frontend tasks (the Build the App phase, after Backend and Payments).
 import type { Task } from '../../types'
 import { eli5, tip, warn, steps, prompt, code, mistakes, table, task } from './helpers'
 import { taskText as T } from './taskText'

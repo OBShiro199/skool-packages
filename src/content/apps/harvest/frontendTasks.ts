@@ -1,4 +1,4 @@
-// Harvest app-specific frontend tasks (appended to the Foundations phase).
+// Harvest app-specific frontend tasks (the Build the App phase, after Backend and Payments).
 import type { Task } from '../../types'
 
 export const frontendTasks: Task[] = [
@@ -64,7 +64,7 @@ Build:
 5. Keyboard: N opens Add source, / focuses search.
 Screenshot Sources with 3 rows and the dialog in both steps at 1440px and 390px.` },
       { type: 'steps', items: [
-        'Deploy hv-add-source first (Backend phase, edge functions task) if you have not yet.',
+        'Check hv-add-source shows in Supabase > Edge Functions (you deployed it in the Backend phase).',
         'Open Sources and click Add source. Paste a real LinkedIn post link from your own feed (Share > Copy link on any post).',
         'Watch the preview row show "Post" and the activity number before you click anything.',
         'Add it as Competitor without Collect now. Then paste the same link again: you should see "You already track this post."',

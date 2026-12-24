@@ -1,4 +1,4 @@
-// Marquee app-specific frontend tasks (appended to the Foundations phase).
+// Marquee app-specific frontend tasks (the Build the App phase, after Backend and Payments).
 import type { Task } from '../../types'
 
 export const frontendTasks: Task[] = [
@@ -23,7 +23,7 @@ Use only design tokens, no raw hex. Then run the app and screenshot onboarding s
       { type: 'steps', items: [
         'Open http://localhost:3000/signup and create a new account.',
         'Name the workspace "Test Channel". On step 2, tick the consent box and drop 5 photos of your face with different expressions.',
-        'Wait for each tile to show the cut-out on the checkerboard with an expression pill (this needs the fal.ai and Claude keys and the AI worker from the Backend phase; until then tiles stay on "Cutting out", which is correct).',
+        'Wait for each tile to show the cut-out on the checkerboard with an expression pill (this uses the fal.ai and Claude keys and the AI worker from the Backend phase).',
         'On step 3 add two colours and pick Anton. Skip step 4 for now.',
         'Open Faces in the sidebar, change one expression tag, and delete one photo.',
         'Open Brand kit and upload any WOFF2 font you hold a licence for. The sample text switches to it.',
@@ -70,7 +70,7 @@ Use only design tokens. Screenshot the gallery while it is filling and when fini
       { type: 'steps', items: [
         'Click Projects, then New project. Title: "I tried every AI video editor". Topic: "Testing 8 AI editors on the same 10 minute vlog, which one saves the most time."',
         'Pick the style chip "Bold and bright" and click Generate 6 concepts (6 credits).',
-        'Watch the progress line change from Writing ideas to Painting 1 of 6 and the cards fill in (needs the Backend phase; until then cards stay on Waiting).',
+        'Watch the progress line change from Writing ideas to Painting 1 of 6 and the cards fill in (the AI worker from the Backend phase does this).',
         'Click Regenerate on one card. The credits line drops by 1.',
         'Click Edit on your favourite. You land on the editor route (built in the next task).',
       ] },
@@ -165,7 +165,7 @@ Build:
 6. Never print "wins" before status is decided. Running text comes from tests.decision or the variants' p_best: "B is ahead, 81% sure" / "Too early to call".
 Screenshot a running test and a decided test (insert fake numbers with the SQL I will give you in the Backend end-to-end task if you have none yet).` },
       { type: 'steps', items: [
-        'Open Channels and click Connect a channel. Finish Google\'s screens (needs the Google Cloud task from the Backend phase). You come back with a "Channel connected" toast.',
+        'Open Channels and click Connect a channel. Finish Google\'s screens (this uses the Google Cloud setup from the Backend phase). You come back with a "Channel connected" toast.',
         'Open the channel. Your latest videos are listed with their current thumbnails.',
         'Click Start a test on a video older than 3 days. Pick your exported design plus "Include the current thumbnail as a control".',
         'On step 3 keep 8 days and Apply the winner automatically. Check the schedule preview reads A B B A B A A B, then click Start test.',

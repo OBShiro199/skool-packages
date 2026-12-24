@@ -5,11 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -p . && vite build",
+    "build": "npm run check:order && tsc -p . && vite build",
     "build:site": "npm run build && rm -rf ../skool-waitlist/public/vault && cp -r dist/vault ../skool-waitlist/public/vault",
     "typecheck": "tsc -p .",
     "preview": "vite preview",
-    "build:preview": "vite build --mode preview"
+    "build:preview": "vite build --mode preview",
+    "check:order": "vite-node scripts/check-order.ts"
   },
   "dependencies": {
     "canvas-confetti": "^1.9.4",
@@ -29,6 +30,7 @@
     "@vitejs/plugin-react": "^6.1.2",
     "typescript": "5.9",
     "vite": "^8.3.4",
+    "vite-node": "^6.0.0",
     "vite-plugin-singlefile": "^2.3.4"
   }
 }

@@ -217,7 +217,7 @@ curl -s -X POST https://api.agentmail.to/v0/webhooks \\
 # The response includes "webhook_id" and "secret". Then:
 npx supabase secrets set AGENTMAIL_WEBHOOK_SECRET=whsec_paste_value_here`),
       mistakes([
-        { mistake: 'Inbox creation fails with "domain not verified".', fix: 'Inboxes can only be created on a VERIFIED domain. Run verify in the domain wizard until every record is VALID.' },
+        { mistake: 'Inbox creation fails with "domain not verified".', fix: 'Inboxes can only be created on a VERIFIED domain. Ask Claude to call the AgentMail domain verify endpoint until every record is VALID (the domain wizard you build in Build the App does this for you later).' },
         { mistake: 'Webhook calls return 400 in the function logs.', fix: 'The signing secret is wrong or the function parsed JSON before verifying. Set the secret from the create response again and make sure the function reads req.text() first.' },
         { mistake: 'Two webhooks exist and every reply is processed twice.', fix: 'The client_id makes creation idempotent, but a webhook made in the console has none. Delete the extra one in Console > Webhooks. webhook_events also stops double processing.' },
       ]),

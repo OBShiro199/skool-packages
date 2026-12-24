@@ -55,7 +55,7 @@ export interface Phase {
   title: string
   /** One sentence: what is true when the phase is done. */
   goal: string
-  icon: 'terminal' | 'layout' | 'database' | 'card' | 'rocket' | 'shield' | 'send' | 'video' | 'megaphone' | 'flag'
+  icon: 'terminal' | 'layout' | 'app' | 'database' | 'card' | 'rocket' | 'shield' | 'send' | 'video' | 'megaphone' | 'flag'
   tasks: Task[]
 }
 
@@ -103,7 +103,7 @@ export interface AppContent {
   /** The single migration the user runs in Supabase SQL editor. Tables, RLS, triggers, storage buckets. */
   sql: string
   edgeFunctions: EdgeFunctionDef[]
-  /** Extra app-specific tasks appended to the Foundations phase (e.g. "Build the editor timeline"). */
+  /** App-specific screens: the Build the App phase, which runs after Backend (e.g. "Build the editor timeline"). */
   frontendTasks: Task[]
   /** Extra app-specific tasks appended to the Backend phase (e.g. API account setup). */
   backendTasks: Task[]

@@ -1,5 +1,6 @@
 import type { AppDef } from '../content/types'
 import { getPhases } from '../content/apps'
+import { buildOrder } from '../content/phases'
 import { downloadBlob } from './files'
 import designSystem from '../content/QUIET_PRECISION.md?raw'
 
@@ -23,9 +24,10 @@ export function oneShotPrompt(app: AppDef): string {
   return `You are building ${app.name} from the starter pack in this folder.
 
 1. Read README.md, PRD.md, DESIGN_SYSTEM.md, DESIGN.md, LANDING.md, CLAUDE.md and PROMPTS.md in full before writing any code.
-2. Enter plan mode. Write PLAN.md (data model, routes, RLS per table, env vars, edge functions) and TASKS.md (ordered tasks, each with a check I can run).
+2. Enter plan mode. Write PLAN.md (data model, routes, RLS per table, env vars, edge functions) and TASKS.md (ordered tasks, each with a check I can run). TASKS.md must use exactly these phases, in this order, as "## " headings, and a task may only rely on things from its own or an earlier phase:
+${buildOrder(app)}
 3. Show me PLAN.md and wait for my approval.
-4. Then work through TASKS.md one task at a time, following PROMPTS.md in order. After each task run \`npm run build\` and \`npm run lint\`, show me the output, and commit with a clear message.
+4. Then work through TASKS.md one task at a time, following PROMPTS.md in order (PROMPTS.md follows the same phase order). After each task run \`npm run build\` and \`npm run lint\`, show me the output, and commit with a clear message.
 5. The database schema is in supabase/migrations/0001_init.sql. Do not change it without asking. Edge function skeletons are in supabase/functions.
 6. Ask me for each API key when you need it. Never print keys back to me or commit .env.local.
 

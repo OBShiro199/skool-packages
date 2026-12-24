@@ -559,8 +559,23 @@ ${HOOK_SETTINGS.trim()}
 }
 
 // ---------------------------------------------------------------------------
-// Phase 2: Foundations & Frontend
+// Phase 2: Foundations
 // ---------------------------------------------------------------------------
+
+// The exact phase order the Vault teaches, written into the PLAN/TASKS prompt so Claude's
+// TASKS.md matches the steps on screen one to one.
+export function buildOrder(app: AppDef): string {
+  const fns = app.content.edgeFunctions.map((f) => f.name)
+  const screens = app.content.frontendTasks.map((t) => t.title)
+  const lines = [
+    'Foundations: scaffold, landing page, login and signup pages, onboarding, app shell (placeholder data only)',
+    `Backend: Supabase project, run the SQL migration, wire real auth, Resend email${app.apis.length ? ', API keys (' + app.apis.map((a) => a.name).join(', ') + ')' : ''}${fns.length ? ', edge functions (' + fns.join(', ') + ')' : ''}`,
+    'Payments: Stripe product and prices, Checkout, webhook, paywall, Customer Portal, trial emails',
+    `Build the App: ${screens.length ? screens.join('; ') : 'every core screen'}; then the end-to-end test`,
+    'Deployment, Security Sweep, Launch: later, not part of TASKS.md yet',
+  ]
+  return lines.map((l, i) => `   ${i + 1}. ${l}`).join('\n')
+}
 
 function foundationsPhase(app: AppDef): Phase {
   const { name, slug, price, apis } = app
@@ -663,8 +678,12 @@ Produce two files:
 2. TASKS.md: an ordered checklist using "- [ ]" boxes. Each task changes under
    ~200 lines, touches as few files as possible, and ends with a "Verify:" line
    that I can run myself (a command, or exactly what to click at localhost:3000).
-   Order: scaffold, landing page, auth pages, onboarding, app shell, then the
-   core ${name} features, then billing.
+   I am following a step-by-step course, so TASKS.md MUST use exactly these
+   phases, in this order, as "## " headings. Do not move work between phases:
+${buildOrder(app)}
+   A task's Verify line may only use things built in its own phase or an earlier
+   one. In Foundations there is no database yet, so screens use placeholder data
+   and nothing calls Supabase, SQL, edge functions or Stripe.
 
 Before writing, list any part of the PRD that is unclear or contradicts itself and
 ask me about it. Then show me both files' outline for approval.
@@ -1109,11 +1128,32 @@ Run npm run build and show me the output.
 
   return {
     id: 'foundations',
-    label: 'Foundations & Frontend',
-    title: `Plan ${name} and build every screen`,
-    goal: `Claude has your PRD, design rules and a plan, and every ${name} screen runs at localhost:3000.`,
+    label: 'Foundations',
+    title: `Plan ${name} and build its frame`,
+    goal: `Claude has your PRD, design rules and a plan, and the landing page, auth pages, onboarding and app shell run at localhost:3000.`,
     icon: 'layout',
-    tasks: [...tasks, ...app.content.frontendTasks],
+    tasks,
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Phase 5: Build the app (after Backend and Payments, so every screen can use the real
+// database, logins, edge functions and Stripe the moment it is built)
+// ---------------------------------------------------------------------------
+
+// The app's "test it end to end" task clicks through the real screens, so it runs at the end of
+// Build the App, not in Backend where it is written.
+const isEndToEnd = (t: Task) => /end[ -]to[ -]end/i.test(t.title)
+
+function appPhase(app: AppDef): Phase {
+  const name = app.name
+  return {
+    id: 'app',
+    label: 'Build the App',
+    title: `Build every ${name} screen on the real backend`,
+    goal: `Every ${name} screen runs at localhost:3000 on your real Supabase data, logins, edge functions and Stripe test mode.`,
+    icon: 'app',
+    tasks: [...app.content.frontendTasks, ...app.content.backendTasks.filter(isEndToEnd)],
   }
 }
 
@@ -1694,7 +1734,7 @@ npx supabase link --project-ref <project-ref>
     title: `Give ${name} a real database, logins and email`,
     goal: `Users can sign up and log in, their data is locked to them with RLS, and every ${name} API and edge function works.`,
     icon: 'database',
-    tasks: [...tasks, ...app.content.backendTasks],
+    tasks: [...tasks, ...app.content.backendTasks.filter((t) => !isEndToEnd(t))],
   }
 }
 
@@ -3469,6 +3509,7 @@ export function buildPhases(app: AppDef): Phase[] {
     foundationsPhase(app),
     backendPhase(app),
     paymentsPhase(app),
+    appPhase(app),
     deployPhase(app),
     securityPhase(app),
     outboundPhase(app),

@@ -55,7 +55,11 @@ export default function BuildPage() {
     }
     return { pi: Math.max(0, phases.length - 1), si: 0 }
   }, [phases]) // eslint-disable-line
-  const [savedPhase, savedStep] = saved.split('.')
+  // A saved position can point past the end of a phase after the course is reordered
+  // (e.g. "foundations.12" from when the app screens lived there): ignore it then.
+  const [savedPhaseRaw, savedStep] = saved.split('.')
+  const savedTasks = phases.find((p) => p.id === savedPhaseRaw)?.tasks.length ?? 0
+  const savedPhase = Number(savedStep) < savedTasks ? savedPhaseRaw : ''
   const phaseId = view && !extra ? view : savedPhase || phases[firstOpen.pi]?.id
   const pi = Math.max(0, phases.findIndex((p) => p.id === phaseId))
   const phase = phases[pi]
@@ -267,7 +271,7 @@ export default function BuildPage() {
                   </motion.div>
                 </motion.header>
 
-                {app.status === 'preview' && si === 0 && ['foundations', 'backend', 'outbound', 'inbound', 'paid'].includes(phase.id) && (
+                {app.status === 'preview' && si === 0 && ['foundations', 'backend', 'app', 'outbound', 'inbound', 'paid'].includes(phase.id) && (
                   <p className="preview-note">Preview kit: the {app.name}-specific parts of this phase are shorter than the flagship kits.</p>
                 )}
 

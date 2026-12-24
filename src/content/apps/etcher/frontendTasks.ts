@@ -1,4 +1,4 @@
-// Etcher frontend tasks, appended to the Foundations phase.
+// Etcher frontend tasks, the Build the App phase, after Backend and Payments.
 import type { Task } from '../../types'
 import { code, eli5, mistakes, p, prompt, steps, task, tip, warn } from './helpers'
 
@@ -17,7 +17,7 @@ Read @PRD.md sections 4, 6 and 6.1 and @DESIGN.md sections 2.1, 2.2, 3.2 and 3.3
 
 Build:
 1. lib/workspace.ts (server only): getCurrentWorkspace() reads profiles.current_workspace_id for the signed-in user (getClaims), checks membership, and returns { workspace, role, access } where access = rpc has_active_access. If the user has no workspace, redirect to /onboarding. If current_workspace_id is null but memberships exist, call switch_workspace on the first one.
-2. app/onboarding/page.tsx: the 3 step card from DESIGN.md 3.2 in one morphing dialog-style card. Step 1 name (min 2 chars), step 2 team size tiles + "What do you sell?" select, step 3 plan toggle and "Start free trial". On step 2 call supabase.rpc('create_workspace', { p_name, p_team_size }), then rpc('complete_onboarding_step') for 'workspace' and 'team_size'. The template choice is stored for the checklist's pipeline step. Step 3 posts to /api/stripe/checkout with { workspace_id, interval } (we make billing workspace-level in the Backend phase; until then, link to /app).
+2. app/onboarding/page.tsx: the 3 step card from DESIGN.md 3.2 in one morphing dialog-style card. Step 1 name (min 2 chars), step 2 team size tiles + "What do you sell?" select, step 3 plan toggle and "Start free trial". On step 2 call supabase.rpc('create_workspace', { p_name, p_team_size }), then rpc('complete_onboarding_step') for 'workspace' and 'team_size'. The template choice is stored for the checklist's pipeline step. Step 3 posts to /api/stripe/checkout with { workspace_id, interval } (Checkout from the Payments phase, made workspace-level here).
 3. The sidebar workspace switcher (components/shell/WorkspaceSwitcher.tsx) exactly as DESIGN.md 2.2: list my workspaces with role, tick the current one, "Create workspace" (opens a small dialog that calls create_workspace), "Invite teammates", "Log out". Switching calls rpc('switch_workspace') then router.refresh() to /app.
 4. Sidebar items in this order: Home, People, Companies, Deals, Tasks, Calls, Reports, then pushed to the bottom: Documentation, Help, Billing, Settings, then the "me" row with the softphone status dot (static grey for now). Phosphor icons at 17px, duotone in the accent when selected. Collapse to 56px under 1100px.
 5. app/app/page.tsx (Home): the checklist card from DESIGN.md 3.3 driven by workspaces.onboarding (jsonb of step -> timestamp). Steps: workspace, team_size, import, pipeline, number, invite, first_call. Each row has a fixed-width compact button. "Hide checklist" calls complete_onboarding_step('dismissed'). Below it the Today, Calls today and Pipeline cards (use placeholders until those features exist, with reserved heights).

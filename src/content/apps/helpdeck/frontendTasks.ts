@@ -1,10 +1,8 @@
-// Helpdeck frontend tasks, appended to the Foundations phase after the shared app shell.
+// Helpdeck frontend tasks, the Build the App phase, after Backend and Payments.
 import type { Task } from '../../types'
 import { ascii, code, eli5, mistakes, p, prompt, steps, task, tip, warn } from './helpers'
 
-const mockNote = `If the edge functions are not deployed yet (they come in the Backend phase), add lib/mock-answer.ts
-and use it when NEXT_PUBLIC_MOCK_ANSWERS=true, returning a fake answer with one source after 900 ms,
-and a "not sure" answer when the question contains "refund". Remove the flag after Backend.`
+const mockNote = `The edge functions are already deployed (Backend phase), so use the real answers. If one returns an error, check it in Supabase > Edge Functions > Logs before going on.`
 
 export const frontendTasks: Task[] = [
   task({

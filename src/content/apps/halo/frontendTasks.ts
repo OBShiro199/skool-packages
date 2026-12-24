@@ -1,4 +1,4 @@
-// Halo app-specific frontend tasks (appended to the Foundations phase).
+// Halo app-specific frontend tasks (the Build the App phase, after Backend and Payments).
 import type { Task } from '../../types'
 
 export const frontendTasks: Task[] = [

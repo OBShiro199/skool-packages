@@ -1,4 +1,4 @@
-// Conversate app-specific frontend tasks (appended to the Foundations phase).
+// Conversate app-specific frontend tasks (the Build the App phase, after Backend and Payments).
 import type { Task } from '../../types'
 
 export const frontendTasks: Task[] = [
@@ -23,7 +23,7 @@ Use only DESIGN tokens. Then run the app and screenshot each onboarding step at 
         'Open http://localhost:3000/signup and create an account with a new email.',
         'Step 1: type "Acme Test". The address field fills with acme-test and shows "Available". Try "app" and check it says the address is reserved.',
         'Steps 2 to 5: use your own website or https://example.com, write one sentence about what you sell, pick Friendly, keep the suggested questions.',
-        'Stop at step 6 (the crawl function is built in the Backend phase). Refresh the page: you land back on step 6, not step 1.',
+        'Stop at step 6 while the crawl runs. Refresh the page: you land back on step 6, not step 1.',
       ] },
       { type: 'code', id: 'con-fe-onboarding-sql', filename: 'check-onboarding.sql', lang: 'sql', code: `-- Run in Supabase > SQL Editor. Expect your workspace, you as owner,
 -- onboarding_step 5 or 6, and two allowed domains from your website.
@@ -206,7 +206,7 @@ Build:
 6. lib/plans.ts mirrors plan_limits for display only, with a comment that the database is the source of truth.
 Screenshot Team, Analytics and Billing at 1440px.` },
       { type: 'steps', items: [
-        'Open Team and invite a second email of yours as Agent (the email arrives once invite-member and Resend are set up in the Backend phase).',
+        'Open Team and invite a second email of yours as Agent (the invite email arrives from the invite-member function you deployed in Backend).',
         'Open Analytics with the seeded data: tiles show numbers, not errors. Switch between 7 and 30 days: the tiles keep their size.',
         'Open Settings > Canned replies and add "/refund" with a short refund answer. In the Inbox type / and pick it.',
         'Open Billing: the usage meters match the sidebar meter.',

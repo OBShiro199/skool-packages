@@ -75,7 +75,7 @@ Run npm run build and fix every error. Then take screenshots at 1440px, 1024px a
     xp: 70,
     blocks: [
       eli5('Why onboarding is the product here', 'Factorie is worth nothing until someone sees their first score. So the first 15 minutes do all the hard setup for them: read their site, write their questions, find their competitors. They only have to tick and edit. The aha moment is seeing ChatGPT\'s real answer with their name highlighted.'),
-      p('This replaces the generic 3-step onboarding from Foundations with Factorie\'s 6 steps. It needs the scrape-site, generate-prompts and recheck edge functions from the Backend phase. Build the screens now with fake data, then wire them once those functions are deployed.'),
+      p('This replaces the generic 3-step onboarding from Foundations with Factorie\'s 6 steps. It uses the scrape-site, generate-prompts and recheck edge functions you deployed in the Backend phase, so it works on real data straight away.'),
       prompt('fac-fe-onboarding-prompt', 'Paste into Claude Code', `
 Read @PRD.md section 7 and @DESIGN.md section 6.2. Build /onboarding with the six steps:
 Website, Brand, Market, Prompts, Plan, First check.

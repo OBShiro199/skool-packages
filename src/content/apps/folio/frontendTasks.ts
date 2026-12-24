@@ -1,4 +1,4 @@
-// Folio app-specific frontend tasks (appended to the Foundations phase).
+// Folio app-specific frontend tasks (the Build the App phase, after Backend and Payments).
 import type { Task } from '../../types'
 import { code, eli5, keys, links, mistakes, p, prompt, steps, table, task, tip, warn } from './helpers'
 

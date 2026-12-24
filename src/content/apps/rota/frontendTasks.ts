@@ -1,4 +1,4 @@
-// Rota app-specific frontend tasks (appended to the Foundations phase).
+// Rota app-specific frontend tasks (the Build the App phase, after Backend and Payments).
 import type { Task } from '../../types'
 
 export const frontendTasks: Task[] = [
@@ -65,7 +65,7 @@ Build:
 Then invite yourself on a second email and your own phone, join from the email link in a private window, and screenshot /s/me/availability at 375px.` },
       { type: 'steps', items: [
         'In /app/staff click Invite people and add yourself on a second email address with your mobile number, role Barista.',
-        'Invites are queued, not sent, until rt-notify exists (Backend phase). For now, copy the join link from the notifications row: select payload->>\'token\' from public.notifications where kind = \'invite\' order by created_at desc limit 1; and open http://localhost:3000/join/<token> in a private window.',
+        'Open the invite text or email (rt-notify from the Backend phase sends it) and open the join link in a private window. If it has not arrived, copy the link from the notifications row instead: select payload->>\'token\' from public.notifications where kind = \'invite\' order by created_at desc limit 1; and open http://localhost:3000/join/<token>.',
         'Join, switch texts on, then paint Monday to Friday 06:00 to 15:00 as available and Sunday as unavailable.',
         'Request time off for next Friday. Back in the manager window, approve it in Requests > Time off.',
       ] },
@@ -143,7 +143,7 @@ select source, status, count(*) from public.shifts where week_id = '<week>' grou
     minutes: 70,
     xp: 55,
     blocks: [
-      { type: 'callout', tone: 'tip', title: 'Build this after the backend functions', text: 'This task needs rt-publish, rt-draft and rt-worker deployed (Backend phase). If you are going in order, skip it now and come back after the edge functions are live.' },
+      { type: 'callout', tone: 'tip', title: 'Uses your backend functions', text: 'This task uses rt-publish, rt-draft and rt-worker, which you deployed in the Backend phase. Check all three show in Supabase > Edge Functions before you start.' },
       { type: 'prompt', id: 'rta-fe-publish-draft-prompt', title: 'Paste into Claude Code', code: `Read @PRD.md sections 9.1, 9.7, 11.5, 16.1 and 16.3, and @DESIGN.md sections 4, 7.6, 7.7 and 10.
 
 Build:

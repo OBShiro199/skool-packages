@@ -1,4 +1,4 @@
-// Tally app-specific frontend tasks (appended to the Foundations phase).
+// Tally app-specific frontend tasks (the Build the App phase, after Backend and Payments).
 import type { Task } from '../../types'
 
 export const frontendTasks: Task[] = [
@@ -131,7 +131,7 @@ order by created_at;` },
       { type: 'mistakes', items: [
         { mistake: 'The pay page shows "This invoice link is not valid" for a link you copied a minute ago.', fix: 'The token was URL-encoded twice or trimmed. Ask Claude Code to log the token length in tl-public-invoice (never the token itself). It must be 43 characters.' },
         { mistake: 'The pay page is blank on the phone but fine on the laptop.', fix: 'The fetch to the edge function ran in the browser and hit CORS. The page must fetch tl-public-invoice in the server component; only the view beacon and Pay run in the browser, and APP_URL must match your dev URL.' },
-        { mistake: 'Recording a manual payment errors "payments can only be recorded on sent invoices".', fix: 'The invoice is still "scheduled" because the worker has not sent it yet. Build the worker (Backend phase) or test on an invoice that has been sent.' },
+        { mistake: 'Recording a manual payment errors "payments can only be recorded on sent invoices".', fix: 'The invoice is still "scheduled" because the worker has not sent it yet. Check the tl-worker schedule from the Backend phase is running, or test on an invoice that has been sent.' },
       ] },
     ],
     checklist: [
@@ -155,7 +155,7 @@ Build:
 1. lib/template.ts: the same renderTemplate as _shared/render.ts (one file copied into both places, with a test that both produce the same output for 5 fixtures). Unknown variables are returned in a list.
 2. app/app/reminders/page.tsx with the three columns from DESIGN.md 7.11: sequences and steps on the left (offset, tone, enabled switch, "+ Add step"), the step editor in the middle (subject, body with variable pills, "Insert variable" menu, amber tag for unknown variables), and the live preview on the right using a real recent invoice chosen from a select and rendered exactly like the email.
 3. "Send me a test": renders the step and calls a Next.js route app/api/reminders/test/route.ts that checks membership and sends it to the logged-in user through Resend from the system address (rate limit 10 an hour).
-4. "Write in my voice" dialog: sample, firmness 1 to 3, notes, primary "Rewrite N steps (X of Y left this month)". Calls tl-tone-rewrite (built in the Backend phase; show a disabled button until it exists). Show the inline word diff per step (use the diff package), "Keep" and "Discard" per step and "Keep all". Keep is a normal RLS update of reminder_steps.
+4. "Write in my voice" dialog: sample, firmness 1 to 3, notes, primary "Rewrite N steps (X of Y left this month)". Calls tl-tone-rewrite (deployed in the Backend phase). Show the inline word diff per step (use the diff package), "Keep" and "Discard" per step and "Keep all". Keep is a normal RLS update of reminder_steps.
 5. "Apply to open invoices": calls supabase.rpc('rewrite_open_schedules', { p_sequence }) (already in the migration; it checks owner/admin itself) and shows "Updated reminders for N open invoices".
 6. The client detail "Reminders for this client" box now lists the sequences.
 7. Members see everything read-only with "Only owners and admins can change reminders".
